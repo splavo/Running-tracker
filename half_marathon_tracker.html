@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Half Marathon">
+<meta name="theme-color" content="#0f0f0f">
+<title>Half Marathon Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface2: #222;
+    --border: #2e2e2e;
+    --accent: #c8f04a;
+    --accent-dim: rgba(200,240,74,0.12);
+    --text: #f0f0f0;
+    --muted: #666;
+    --muted2: #444;
+    --green: #4ade80;
+    --green-dim: rgba(74,222,128,0.12);
+    --red: #f87171;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    max-width: 430px;
+    margin: 0 auto;
+    padding-bottom: 40px;
+  }
+  .header {
+    padding: 56px 20px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+  }
+  .race-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .race-title {
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .countdown-box {
+    background: var(--accent-dim);
+    border: 1px solid rgba(200,240,74,0.25);
+    border-radius: var(--radius-sm);
+    padding: 8px 14px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .countdown-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .countdown-label {
+    font-size: 10px;
+    color: var(--accent);
+    opacity: 0.7;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+  .progress-section {
+    margin-top: 16px;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .progress-label {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+  .progress-pct {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+  }
+  .progress-track {
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+  .week-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .week-tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex-shrink: 0;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-family: 'DM Mono', monospace;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab.active {
+    background: var(--accent);
+    color: #0f0f0f;
+    border-color: var(--accent);
+    font-weight: 500;
+  }
+  .tab.has-runs {
+    border-color: var(--muted2);
+    color: #aaa;
+  }
+  .week-content {
+    padding: 20px;
+  }
+  .week-header {
+    margin-bottom: 16px;
+  }
+  .week-goal-label {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 4px;
+  }
+  .week-goal-text {
+    font-size: 14px;
+    color: #bbb;
+    line-height: 1.5;
+  }
+  .week-stats {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .week-stat {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .week-stat-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1;
+  }
+  .week-stat-label {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 4px;
+  }
+  .runs-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .run-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+  .run-card.completed {
+    border-color: rgba(74,222,128,0.3);
+  }
+  .run-card.skipped {
+    border-color: rgba(248,113,113,0.2);
+    opacity: 0.6;
+  }
+  .run-main {
+    display: flex;
+    align-items: center;
+    padding: 14px 16px;
+    gap: 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .run-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    width: 20px;
+    flex-shrink: 0;
+  }
+  .run-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .run-type {
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .run-desc {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .run-status {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 13px;
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+  .run-status.done {
+    background: var(--green-dim);
+    border-color: var(--green);
+    color: var(--green);
+  }
+  .run-status.skip {
+    background: rgba(248,113,113,0.1);
+    border-color: var(--red);
+    color: var(--red);
+  }
+  .run-expand {
+    border-top: 1px solid var(--border);
+    padding: 12px 16px;
+    display: none;
+  }
+  .run-card.open .run-expand { display: block; }
+  .run-card.open .run-main { border-bottom: 1px solid var(--border); }
+  .expand-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .expand-field {
+    flex: 1;
+  }
+  .expand-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 5px;
+  }
+  .expand-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    padding: 8px 10px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .expand-input:focus { border-color: var(--accent); }
+  .expand-input::placeholder { color: var(--muted2); }
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .btn {
+    flex: 1;
+    padding: 9px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    border: 1.5px solid;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-done {
+    background: var(--green-dim);
+    border-color: var(--green);
+    color: var(--green);
+  }
+  .btn-done:active { background: rgba(74,222,128,0.25); }
+  .btn-skip {
+    background: rgba(248,113,113,0.08);
+    border-color: rgba(248,113,113,0.4);
+    color: var(--red);
+  }
+  .btn-skip:active { background: rgba(248,113,113,0.18); }
+  .btn-clear {
+    background: transparent;
+    border-color: var(--border);
+    color: var(--muted);
+  }
+  .btn-clear:active { background: var(--surface2); }
+  .pace-display {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    margin-top: 6px;
+    min-height: 16px;
+  }
+  .race-card {
+    margin: 20px;
+    background: linear-gradient(135deg, #1a1f0e 0%, #1a1a1a 100%);
+    border: 1px solid rgba(200,240,74,0.25);
+    border-radius: var(--radius);
+    padding: 20px;
+    text-align: center;
+  }
+  .race-card-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    opacity: 0.7;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 6px;
+  }
+  .race-card-title {
+    font-size: 18px;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .race-card-sub {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .install-tip {
+    margin: 16px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .install-tip strong { color: #aaa; font-weight: 500; }
+  .chevron {
+    font-size: 11px;
+    color: var(--muted);
+    transition: transform 0.2s;
+    margin-left: 4px;
+  }
+  .run-card.open .chevron { transform: rotate(180deg); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="race-label">Goal 1:44–1:46</div>
+      <div class="race-title">Half Marathon<br>Tracker</div>
+    </div>
+    <div class="countdown-box">
+      <div class="countdown-num" id="daysLeft">—</div>
+      <div class="countdown-label">days left</div>
+    </div>
+  </div>
+  <div class="progress-section">
+    <div class="progress-meta">
+      <span class="progress-label" id="completedCount">0 / 24 runs</span>
+      <span class="progress-pct" id="completedPct">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+  </div>
+</div>
+
+<div class="week-tabs" id="weekTabs"></div>
+<div id="weekContent"></div>
+
+<script>
+const RACE_DATE = new Date('2026-04-26');
+const TOTAL_RUNS = 24;
+
+const weeks = [
+  {
+    label: 'W1', dates: 'Mar 16–22', mileage: '~18 mi',
+    goal: 'Restart consistency and light quality.',
+    runs: [
+      { type: 'Easy Run', desc: '4 miles easy (~9:00 pace)' },
+      { type: 'Easy + Strides', desc: '4 miles easy + 6 × 20 sec strides' },
+      { type: 'Tempo', desc: '2 mi easy, 2 mi @ 7:45–7:55, 1 mi easy' },
+      { type: 'Long Run', desc: '7 miles @ 8:50–9:00 pace', isLong: true },
+    ]
+  },
+  {
+    label: 'W2', dates: 'Mar 23–29', mileage: '~22 mi',
+    goal: 'Extend long run and tempo tolerance.',
+    runs: [
+      { type: 'Easy Run', desc: '4 miles easy' },
+      { type: 'Tempo', desc: '5 miles with 3 miles @ 7:45–7:55' },
+      { type: 'Easy + Strides', desc: '4 miles easy + strides' },
+      { type: 'Long Run', desc: '9 miles @ 8:45–9:00', isLong: true },
+    ]
+  },
+  {
+    label: 'W3', dates: 'Mar 30–Apr 5', mileage: '~24–25 mi',
+    goal: 'Build threshold strength.',
+    runs: [
+      { type: 'Easy Run', desc: '4 miles easy' },
+      { type: 'Threshold', desc: '2 mi easy, 4 mi @ 7:45, 1 mi easy' },
+      { type: 'Easy + Strides', desc: '4 miles easy + strides' },
+      { type: 'Long Run', desc: '10–11 miles @ 8:40–8:50', isLong: true },
+    ]
+  },
+  {
+    label: 'W4', dates: 'Apr 6–12', mileage: '~26–27 mi',
+    goal: 'Introduce race pace during long run.',
+    runs: [
+      { type: 'Easy Run', desc: '5 miles easy' },
+      { type: 'Race Pace Intervals', desc: '2 mi easy, 3 × 2 mi @ 7:50 (3 min jog)' },
+      { type: 'Easy Run', desc: '4 miles easy' },
+      { type: 'Long Run', desc: '12 mi — first 8 @ 8:45, last 4 @ 8:00', isLong: true },
+    ]
+  },
+  {
+    label: 'W5', dates: 'Apr 13–19', mileage: '~27–28 mi',
+    goal: 'Maximum durability before taper.',
+    runs: [
+      { type: 'Easy Run', desc: '4 miles easy' },
+      { type: 'Tempo', desc: '2 mi easy, 5 mi @ 7:50–8:00, 1 mi easy' },
+      { type: 'Easy Run', desc: '4 miles easy' },
+      { type: 'Long Run', desc: '13–14 miles @ 8:35–8:50', isLong: true },
+    ]
+  },
+  {
+    label: 'W6', dates: 'Apr 20–26', mileage: '~15 + race',
+    goal: 'Freshen legs while maintaining rhythm.',
+    isRaceWeek: true,
+    runs: [
+      { type: 'Easy Run', desc: '4 miles easy' },
+      { type: 'Tune-Up', desc: '2 mi easy, 3 mi @ 8:00 goal pace, 1 mi easy' },
+      { type: 'Very Easy + Strides', desc: '3 miles very easy + strides' },
+      { type: 'RACE DAY', desc: 'Half Marathon @ ~8:00 pace', isRace: true },
+    ]
+  }
+];
+
+let data = {};
+let activeWeek = 0;
+
+function storageKey(w, r) { return `hmrun_${w}_${r}`; }
+
+function load() {
+  try {
+    const raw = localStorage.getItem('hmdata');
+    if (raw) data = JSON.parse(raw);
+  } catch(e) { data = {}; }
+}
+
+function save() {
+  try { localStorage.setItem('hmdata', JSON.stringify(data)); } catch(e) {}
+}
+
+function getRunData(w, r) {
+  return data[storageKey(w,r)] || { status: null, pace: '' };
+}
+
+function setRunData(w, r, obj) {
+  data[storageKey(w,r)] = obj;
+  save();
+}
+
+function totalCompleted() {
+  let n = 0;
+  weeks.forEach((wk, wi) => {
+    wk.runs.forEach((_, ri) => {
+      if (getRunData(wi, ri).status === 'done') n++;
+    });
+  });
+  return n;
+}
+
+function daysUntilRace() {
+  const now = new Date();
+  const diff = Math.ceil((RACE_DATE - now) / 86400000);
+  return Math.max(0, diff);
+}
+
+function updateHeader() {
+  const done = totalCompleted();
+  const pct = Math.round(done / TOTAL_RUNS * 100);
+  document.getElementById('daysLeft').textContent = daysUntilRace();
+  document.getElementById('completedCount').textContent = `${done} / ${TOTAL_RUNS} runs`;
+  document.getElementById('completedPct').textContent = `${pct}%`;
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+function renderTabs() {
+  const container = document.getElementById('weekTabs');
+  container.innerHTML = '';
+  weeks.forEach((wk, wi) => {
+    const btn = document.createElement('button');
+    btn.className = 'tab' + (wi === activeWeek ? ' active' : '');
+    const done = wk.runs.filter((_, ri) => getRunData(wi, ri).status === 'done').length;
+    if (done > 0 && wi !== activeWeek) btn.classList.add('has-runs');
+    btn.textContent = wk.label;
+    btn.onclick = () => { activeWeek = wi; render(); };
+    container.appendChild(btn);
+  });
+}
+
+function parsePaceToSecs(str) {
+  const m = str.match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return null;
+  return parseInt(m[1]) * 60 + parseInt(m[2]);
+}
+
+function secsToMM(secs) {
+  const m = Math.floor(secs / 60);
+  const s = secs % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
+
+function renderWeek() {
+  const wk = weeks[activeWeek];
+  const wi = activeWeek;
+  const container = document.getElementById('weekContent');
+
+  const doneCt = wk.runs.filter((_, ri) => getRunData(wi, ri).status === 'done').length;
+
+  let html = '';
+
+  if (wk.isRaceWeek && activeWeek === 5 && doneCt === 4) {
+    html += `<div class="race-card">
+      <div class="race-card-label">Race Complete 🏁</div>
+      <div class="race-card-title">April 26, 2026</div>
+      <div class="race-card-sub">Half Marathon · Goal 1:44–1:46 · 8:00/mi</div>
+    </div>`;
+  }
+
+  html += `<div class="week-content">
+    <div class="week-header">
+      <div class="week-goal-label">Week ${wi+1} · ${wk.dates}</div>
+      <div class="week-goal-text">${wk.goal}</div>
+    </div>
+    <div class="week-stats">
+      <div class="week-stat">
+        <div class="week-stat-val">${doneCt}/${wk.runs.length}</div>
+        <div class="week-stat-label">Runs done</div>
+      </div>
+      <div class="week-stat">
+        <div class="week-stat-val">${wk.mileage.replace('~','')}</div>
+        <div class="week-stat-label">Target miles</div>
+      </div>
+    </div>
+    <div class="runs-list">`;
+
+  wk.runs.forEach((run, ri) => {
+    const rd = getRunData(wi, ri);
+    const cardId = `card_${wi}_${ri}`;
+    let cardClass = 'run-card';
+    if (rd.status === 'done') cardClass += ' completed';
+    if (rd.status === 'skip') cardClass += ' skipped';
+
+    let statusHtml = '';
+    if (rd.status === 'done') statusHtml = `<div class="run-status done">✓</div>`;
+    else if (rd.status === 'skip') statusHtml = `<div class="run-status skip">✕</div>`;
+    else statusHtml = `<div class="run-status"></div>`;
+
+    const paceHint = rd.pace ? `<div class="pace-display">logged: ${rd.pace}/mi</div>` : '';
+
+    let typeStyle = '';
+    if (run.isLong) typeStyle = 'color: #c084fc;';
+    if (run.isRace) typeStyle = 'color: var(--accent);';
+
+    html += `<div class="${cardClass}" id="${cardId}">
+      <div class="run-main" onclick="toggleCard('${cardId}')">
+        <div class="run-num">R${ri+1}</div>
+        <div class="run-info">
+          <div class="run-type" style="${typeStyle}">${run.type}</div>
+          <div class="run-desc">${run.desc}</div>
+          ${paceHint}
+        </div>
+        ${statusHtml}
+        <div class="chevron">▼</div>
+      </div>
+      <div class="run-expand">
+        <div class="expand-row">
+          <div class="expand-field">
+            <div class="expand-label">Actual Pace</div>
+            <input class="expand-input" type="text" placeholder="mm:ss" 
+              value="${rd.pace || ''}"
+              id="pace_${wi}_${ri}"
+              onchange="savePace(${wi},${ri})"
+              maxlength="5"
+              pattern="[0-9:]*"
+              inputmode="decimal">
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-done" onclick="markRun(${wi},${ri},'done')">Mark done</button>
+          <button class="btn btn-skip" onclick="markRun(${wi},${ri},'skip')">Skip</button>
+          <button class="btn btn-clear" onclick="markRun(${wi},${ri},null)">Clear</button>
+        </div>
+      </div>
+    </div>`;
+  });
+
+  html += `</div></div>`;
+  container.innerHTML = html;
+}
+
+function toggleCard(id) {
+  const card = document.getElementById(id);
+  card.classList.toggle('open');
+}
+
+function savePace(wi, ri) {
+  const input = document.getElementById(`pace_${wi}_${ri}`);
+  const val = input.value.trim();
+  const rd = getRunData(wi, ri);
+  rd.pace = val;
+  setRunData(wi, ri, rd);
+}
+
+function markRun(wi, ri, status) {
+  const paceEl = document.getElementById(`pace_${wi}_${ri}`);
+  const pace = paceEl ? paceEl.value.trim() : '';
+  setRunData(wi, ri, { status, pace });
+  updateHeader();
+  renderTabs();
+  renderWeek();
+  updateHeader();
+}
+
+function render() {
+  renderTabs();
+  renderWeek();
+  updateHeader();
+}
+
+load();
+
+// Auto-open current week based on today
+const today = new Date();
+const weekStarts = [
+  new Date('2026-03-16'), new Date('2026-03-23'), new Date('2026-03-30'),
+  new Date('2026-04-06'), new Date('2026-04-13'), new Date('2026-04-20')
+];
+for (let i = weekStarts.length - 1; i >= 0; i--) {
+  if (today >= weekStarts[i]) { activeWeek = i; break; }
+}
+
+render();
+
+// Install tip (show only on non-standalone)
+if (!window.navigator.standalone) {
+  const tip = document.createElement('div');
+  tip.className = 'install-tip';
+  tip.innerHTML = '<strong>Add to Home Screen:</strong> Tap the Share button in Safari, then "Add to Home Screen" to use this like an app.';
+  document.body.appendChild(tip);
+}
+</script>
+</body>
+</html>
